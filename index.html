@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modern Responsive Landing Page</title>
+  <meta name="description" content="A modern, beautifully designed landing page showcasing premium web design with interactive navigation, animations, and responsive layouts.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ─── Reset & Base ─────────────────────────────────── */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-deep:    #060c1a;
+      --bg-card:    #0d1630;
+      --primary:    #6366f1;
+      --primary-lt: #818cf8;
+      --accent:     #22d3ee;
+      --accent2:    #a78bfa;
+      --text:       #f1f5f9;
+      --muted:      #94a3b8;
+      --glass:      rgba(255,255,255,0.06);
+      --glass-border: rgba(255,255,255,0.12);
+      --nav-h:      70px;
+      --radius:     16px;
+      --transition: 0.35s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: transparent;
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ─── Noise texture overlay ────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── ANIMATED FULL-PAGE BACKGROUND LAYER ──────────── */
+    #bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;          /* sits behind everything */
+      transition: background 1s cubic-bezier(0.4, 0, 0.2, 1);
+      /* default = home colour */
+      background: linear-gradient(145deg,
+        #0f0c29 0%,
+        #1a1060 40%,
+        #060c1a 100%);
+    }
+
+    /* ─── NAV ──────────────────────────────────────────── */
+    #navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5%;
+      z-index: 1000;
+      /* All colour/shadow changes are driven by JS inline styles */
+      transition: background 0.55s cubic-bezier(0.4,0,0.2,1),
+                  box-shadow  0.55s cubic-bezier(0.4,0,0.2,1),
+                  height      0.4s  cubic-bezier(0.4,0,0.2,1),
+                  backdrop-filter 0.55s ease;
+      background: transparent;
+    }
+
+    /* Compact height once scrolled (JS adds class) */
+    #navbar.scrolled {
+      backdrop-filter: blur(22px) saturate(200%);
+      -webkit-backdrop-filter: blur(22px) saturate(200%);
+      height: 58px;
+    }
+
+    /* ─── SCROLL PROGRESS BAR ───────────────────────────── */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg,
+        #6366f1 0%,
+        #22d3ee 30%,
+        #a78bfa 60%,
+        #f472b6 100%);
+      z-index: 1100;
+      transition: width 0.1s linear;
+      border-radius: 0 3px 3px 0;
+      box-shadow: 0 0 10px rgba(99,102,241,0.6);
+    }
+
+    /* ─── SECTION COLOUR INDICATOR DOT ─────────────────── */
+    #section-dot {
+      position: fixed;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 900;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      border: 1px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+      transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .dot:hover { transform: scale(1.4); background: rgba(255,255,255,0.5); }
+
+    .dot.active {
+      transform: scale(1.5);
+      background: #fff;
+      box-shadow: 0 0 10px rgba(255,255,255,0.6);
+    }
+
+    /* Logo */
+    .nav-logo {
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--primary-lt), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+      user-select: none;
+    }
+
+    /* Nav links */
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      position: relative;
+      display: inline-block;
+      padding: 8px 18px;
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      border-radius: 50px;
+      transition: color var(--transition),
+                  background var(--transition),
+                  transform var(--transition),
+                  box-shadow var(--transition);
+      letter-spacing: 0.01em;
+    }
+
+    /* Underline indicator */
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%) scaleX(0);
+      width: 20px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--accent);
+      transition: transform var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+      background: rgba(255,255,255,0.07);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(99,102,241,0.15);
+    }
+
+    .nav-links a:hover::after {
+      transform: translateX(-50%) scaleX(1);
+    }
+
+    .nav-links a.active {
+      color: #fff;
+    }
+
+    .nav-links a.active::after {
+      transform: translateX(-50%) scaleX(1);
+    }
+
+    /* CTA button in nav */
+    .nav-cta {
+      padding: 9px 22px !important;
+      background: linear-gradient(135deg, var(--primary), var(--accent2)) !important;
+      color: #fff !important;
+      font-weight: 600 !important;
+      box-shadow: 0 4px 20px rgba(99,102,241,0.35) !important;
+      border-radius: 50px !important;
+    }
+
+    .nav-cta:hover {
+      transform: translateY(-3px) scale(1.04) !important;
+      box-shadow: 0 8px 28px rgba(99,102,241,0.5) !important;
+    }
+
+    .nav-cta::after { display: none !important; }
+
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      transition: background var(--transition);
+    }
+
+    .hamburger:hover { background: var(--glass); }
+
+    .hamburger span {
+      width: 24px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+      display: block;
+    }
+
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Mobile menu */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: var(--nav-h);
+      left: 0;
+      width: 100%;
+      background: rgba(6, 12, 26, 0.96);
+      backdrop-filter: blur(20px);
+      padding: 20px 5% 28px;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 999;
+      border-bottom: 1px solid var(--glass-border);
+      transform: translateY(-10px);
+      opacity: 0;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .mobile-menu.open {
+      display: flex;
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .mobile-menu a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 1.05rem;
+      font-weight: 500;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .mobile-menu a:hover, .mobile-menu a.active {
+      background: var(--glass);
+      color: #fff;
+    }
+
+    /* ─── HERO ─────────────────────────────────────────── */
+    #home {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: calc(var(--nav-h) + 60px) 20px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated gradient orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.25;
+      animation: float 8s ease-in-out infinite;
+    }
+
+    .orb-1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, #6366f1, transparent);
+      top: -100px; left: -120px;
+      animation-delay: 0s;
+    }
+
+    .orb-2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, #22d3ee, transparent);
+      bottom: 0; right: -100px;
+      animation-delay: -4s;
+    }
+
+    .orb-3 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, #a78bfa, transparent);
+      top: 40%; left: 50%;
+      animation-delay: -2s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%       { transform: translateY(-30px) scale(1.05); }
+    }
+
+    .hero-content { position: relative; z-index: 1; max-width: 780px; }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(99,102,241,0.15);
+      border: 1px solid rgba(99,102,241,0.35);
+      color: var(--primary-lt);
+      padding: 6px 16px;
+      border-radius: 50px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      animation: fadeUp 0.7s ease both;
+    }
+
+    .hero-badge span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; animation: pulse 1.5s ease infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    .hero-title {
+      font-size: clamp(2.6rem, 7vw, 5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -2px;
+      margin-bottom: 22px;
+      animation: fadeUp 0.7s 0.15s ease both;
+    }
+
+    .hero-title .highlight {
+      background: linear-gradient(135deg, var(--primary-lt) 0%, var(--accent) 50%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 40px;
+      font-weight: 400;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeUp 0.7s 0.45s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── BUTTONS ──────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 30px;
+      border-radius: 50px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent2));
+      color: #fff;
+      box-shadow: 0 6px 30px rgba(99,102,241,0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 12px 36px rgba(99,102,241,0.55);
+    }
+
+    .btn-ghost {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      backdrop-filter: blur(10px);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255,255,255,0.1);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+
+    /* ─── SECTION SHARED ───────────────────────────────── */
+    section {
+      padding: 100px 5%;
+      position: relative;
+    }
+
+    .section-label {
+      display: inline-block;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 540px;
+      line-height: 1.7;
+    }
+
+    .section-header { margin-bottom: 60px; }
+
+    /* ─── SERVICES ─────────────────────────────────────── */
+    #services { background: linear-gradient(180deg, var(--bg-deep) 0%, #0a1020 100%); }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 32px 28px;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--primary) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity var(--transition);
+      border-radius: 20px;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+      border-color: rgba(99,102,241,0.4);
+    }
+
+    .card:hover::before { opacity: 0.06; }
+
+    .card-icon {
+      font-size: 2.2rem;
+      margin-bottom: 20px;
+      display: inline-block;
+      background: rgba(99,102,241,0.15);
+      border-radius: 14px;
+      padding: 12px 14px;
+      line-height: 1;
+    }
+
+    .card h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.65;
+    }
+
+    /* ─── STATS ────────────────────────────────────────── */
+    #stats {
+      background: linear-gradient(135deg, rgba(99,102,241,0.08) 0%, rgba(34,211,238,0.06) 100%);
+      border-top: 1px solid var(--glass-border);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 40px;
+      text-align: center;
+    }
+
+    .stat-item { position: relative; }
+
+    .stat-number {
+      font-size: clamp(2.5rem, 5vw, 3.5rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary-lt), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -2px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    /* ─── CONTACT ──────────────────────────────────────── */
+    #contact { background: var(--bg-deep); }
+
+    .contact-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .contact-info h2 { margin-bottom: 16px; }
+    .contact-info p { color: var(--muted); margin-bottom: 32px; line-height: 1.7; }
+
+    .contact-detail {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .contact-detail .icon {
+      width: 42px; height: 42px;
+      background: rgba(99,102,241,0.15);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    /* Contact form */
+    .contact-form {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 36px 32px;
+    }
+
+    .form-group { margin-bottom: 20px; }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+      letter-spacing: 0.03em;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.97rem;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.18);
+    }
+
+    .form-group textarea { resize: vertical; min-height: 120px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* ─── FOOTER ───────────────────────────────────────── */
+    footer {
+      background: #030810;
+      border-top: 1px solid var(--glass-border);
+      padding: 40px 5%;
+      text-align: center;
+    }
+
+    .footer-logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary-lt), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+
+    .footer-text {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    /* ─── SCROLL REVEAL ────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── SCROLL TO TOP ────────────────────────────────── */
+    #scrollTop {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      width: 46px;
+      height: 46px;
+      background: linear-gradient(135deg, var(--primary), var(--accent2));
+      border: none;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 24px rgba(99,102,241,0.45);
+      z-index: 900;
+      opacity: 0;
+      transform: translateY(16px) scale(0.8);
+      transition: opacity var(--transition), transform var(--transition);
+      pointer-events: none;
+    }
+
+    #scrollTop.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    #scrollTop:hover {
+      transform: translateY(-3px) scale(1.1);
+    }
+
+    /* ─── RESPONSIVE ───────────────────────────────────── */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+
+      .contact-wrapper { grid-template-columns: 1fr; gap: 40px; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      section { padding: 70px 5%; }
+      .hero-actions { flex-direction: column; align-items: center; }
+      .btn { width: 100%; max-width: 300px; justify-content: center; }
+    }
+
+    /* ─── AUTH MODAL ───────────────────────────────────── */
+    #auth-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      backdrop-filter: blur(6px);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #auth-overlay.open { display: flex; }
+
+    .auth-modal {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 40px 36px 36px;
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      animation: modalPop 0.38s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.88) translateY(20px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .auth-close {
+      position: absolute;
+      top: 16px; right: 18px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+      transition: color var(--transition), transform var(--transition);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .auth-close:hover { color: #fff; background: var(--glass); transform: rotate(90deg); }
+
+    /* Tabs */
+    .auth-tabs {
+      display: flex;
+      background: rgba(255,255,255,0.04);
+      border-radius: 50px;
+      padding: 4px;
+      margin-bottom: 32px;
+      gap: 4px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      border-radius: 50px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--muted);
+      transition: background var(--transition), color var(--transition), box-shadow var(--transition);
+    }
+
+    .auth-tab.active {
+      background: linear-gradient(135deg, var(--primary), var(--accent2));
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(99,102,241,0.35);
+    }
+
+    /* Panel */
+    .auth-panel { display: none; }
+    .auth-panel.active { display: block; }
+
+    .auth-panel h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+
+    .auth-panel p.auth-sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 26px;
+    }
+
+    .auth-form .form-group { margin-bottom: 16px; }
+
+    .auth-form .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 7px;
+      letter-spacing: 0.03em;
+    }
+
+    .auth-form .form-group input {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.97rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .auth-form .form-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.18);
+    }
+
+    .auth-form .btn-primary {
+      width: 100%;
+      justify-content: center;
+      margin-top: 6px;
+      padding: 14px;
+    }
+
+    .auth-divider {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin: 18px 0;
+      position: relative;
+    }
+
+    .auth-divider::before, .auth-divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 38%;
+      height: 1px;
+      background: var(--glass-border);
+    }
+    .auth-divider::before { left: 0; }
+    .auth-divider::after  { right: 0; }
+
+    .auth-social {
+      display: flex;
+      gap: 10px;
+    }
+
+    .auth-social-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition), transform var(--transition);
+    }
+
+    .auth-social-btn:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.2);
+      transform: translateY(-2px);
+    }
+
+    .auth-footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .auth-footer a {
+      color: var(--primary-lt);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .auth-footer a:hover { text-decoration: underline; }
+
+    .forgot-link {
+      display: block;
+      text-align: right;
+      font-size: 0.8rem;
+      color: var(--primary-lt);
+      text-decoration: none;
+      margin-top: -8px;
+      margin-bottom: 4px;
+    }
+    .forgot-link:hover { text-decoration: underline; }
+  </style>
+</head>
+
+<body>
+
+  <!-- Full-page animated background layer -->
+  <div id="bg-layer"></div>
+
+  <!-- Scroll progress bar -->
+  <div id="scroll-progress"></div>
+
+  <!-- Section dot navigation -->
+  <nav id="section-dot" aria-label="Section navigation">
+    <div class="dot active" data-section="home"     title="Home"     onclick="document.getElementById('home').scrollIntoView({behavior:'smooth'})"></div>
+    <div class="dot"        data-section="services" title="Services"  onclick="document.getElementById('services').scrollIntoView({behavior:'smooth'})"></div>
+    <div class="dot"        data-section="stats"    title="About"     onclick="document.getElementById('stats').scrollIntoView({behavior:'smooth'})"></div>
+    <div class="dot"        data-section="contact"  title="Contact"   onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})"></div>
+  </nav>
+
+  <!-- ═══ NAVBAR ══════════════════════════════════════ -->
+  <nav id="navbar" role="navigation" aria-label="Main navigation">
+    <a href="#home" class="nav-logo" id="nav-logo">✦ MyBrand</a>
+
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#home"     id="link-home"     class="active">Home</a></li>
+      <li><a href="#services" id="link-services">Services</a></li>
+      <li><a href="#stats"    id="link-stats">About</a></li>
+      <li><a href="#contact"  id="link-contact">Contact</a></li>
+      <li><a href="#" id="link-cta" class="nav-cta" onclick="openAuth();return false;">Get Started →</a></li>
+    </ul>
+
+    <div class="hamburger" id="hamburger" aria-label="Toggle mobile menu" role="button" tabindex="0">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#home"     id="mob-home"     class="active">🏠 Home</a>
+    <a href="#services" id="mob-services">⚡ Services</a>
+    <a href="#stats"    id="mob-stats">📊 About</a>
+    <a href="#contact"  id="mob-contact">✉️ Contact</a>
+    <a href="#" id="mob-cta" class="nav-cta" style="text-align:center;margin-top:8px;" onclick="openAuth();return false;">Get Started →</a>
+  </div>
+
+  <!-- ═══ HERO ═════════════════════════════════════════ -->
+  <section id="home">
+    <!-- Orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span></span> New era of design is here
+      </div>
+
+      <h1 class="hero-title">
+        Build Products<br>
+        People <span class="highlight">Love & Use</span>
+      </h1>
+
+      <p class="hero-sub">
+        Stunning, high-performance web experiences — blending elegant design with cutting-edge technology to captivate your audience.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#services" class="btn btn-primary" id="hero-primary-cta">
+          Explore Services
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="#" class="btn btn-primary" id="hero-getstarted-cta" onclick="openAuth();return false;" style="background:linear-gradient(135deg,#22d3ee,#6366f1);">
+          Get Started →
+        </a>
+        <a href="#contact" class="btn btn-ghost" id="hero-secondary-cta">
+          Talk to Us
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SERVICES ══════════════════════════════════════ -->
+  <section id="services">
+    <div class="section-header reveal">
+      <span class="section-label">What We Do</span>
+      <h2 class="section-title">Services Built to Scale</h2>
+      <p class="section-sub">From concept to launch — we craft digital products that stand out in a crowded market.</p>
+    </div>
+
+    <div class="services-grid">
+      <div class="card reveal" style="transition-delay: 0.05s">
+        <span class="card-icon">🎨</span>
+        <h3>UI / UX Design</h3>
+        <p>Pixel-perfect interfaces with thoughtful user journeys that convert visitors into loyal customers.</p>
+      </div>
+      <div class="card reveal" style="transition-delay: 0.1s">
+        <span class="card-icon">⚡</span>
+        <h3>Web Development</h3>
+        <p>Blazing-fast, accessible websites and web apps built with modern frameworks and best practices.</p>
+      </div>
+      <div class="card reveal" style="transition-delay: 0.15s">
+        <span class="card-icon">📱</span>
+        <h3>Mobile Apps</h3>
+        <p>Native and cross-platform mobile experiences that feel right at home on any device.</p>
+      </div>
+      <div class="card reveal" style="transition-delay: 0.2s">
+        <span class="card-icon">🔍</span>
+        <h3>SEO & Analytics</h3>
+        <p>Data-driven strategies to boost visibility, drive organic traffic, and measure what matters.</p>
+      </div>
+      <div class="card reveal" style="transition-delay: 0.25s">
+        <span class="card-icon">🛡️</span>
+        <h3>Security & DevOps</h3>
+        <p>Cloud infrastructure, CI/CD pipelines, and security audits so you can ship with confidence.</p>
+      </div>
+      <div class="card reveal" style="transition-delay: 0.3s">
+        <span class="card-icon">🤖</span>
+        <h3>AI Integration</h3>
+        <p>Embed smart AI features — chatbots, recommendations, automation — directly into your product.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ STATS ══════════════════════════════════════════ -->
+  <section id="stats">
+    <div class="stats-grid">
+      <div class="stat-item reveal">
+        <div class="stat-number" id="stat-1">200+</div>
+        <div class="stat-label">Projects Delivered</div>
+      </div>
+      <div class="stat-item reveal" style="transition-delay:0.1s">
+        <div class="stat-number" id="stat-2">98%</div>
+        <div class="stat-label">Client Satisfaction</div>
+      </div>
+      <div class="stat-item reveal" style="transition-delay:0.2s">
+        <div class="stat-number" id="stat-3">40+</div>
+        <div class="stat-label">Team Members</div>
+      </div>
+      <div class="stat-item reveal" style="transition-delay:0.3s">
+        <div class="stat-number" id="stat-4">5★</div>
+        <div class="stat-label">Average Rating</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CONTACT ════════════════════════════════════════ -->
+  <section id="contact">
+    <div class="contact-wrapper">
+      <div class="contact-info reveal">
+        <span class="section-label">Get In Touch</span>
+        <h2 class="section-title">Let's Build Something Great Together</h2>
+        <p>Have a project in mind? We'd love to hear about it. Drop us a message and we'll get back to you within 24 hours.</p>
+
+        <div class="contact-detail">
+          <div class="icon">📧</div>
+          <span>hello@mybrand.com</span>
+        </div>
+        <div class="contact-detail">
+          <div class="icon">📞</div>
+          <span>+1 (555) 000-1234</span>
+        </div>
+        <div class="contact-detail">
+          <div class="icon">📍</div>
+          <span>San Francisco, CA · Remote Worldwide</span>
+        </div>
+      </div>
+
+      <div class="contact-form reveal" style="transition-delay:0.15s">
+        <form id="contact-form" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fname">First Name</label>
+              <input type="text" id="fname" name="fname" placeholder="John" required>
+            </div>
+            <div class="form-group">
+              <label for="lname">Last Name</label>
+              <input type="text" id="lname" name="lname" placeholder="Doe" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="john@example.com" required>
+          </div>
+          <div class="form-group">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" placeholder="Tell us about your project…" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" id="form-submit" style="width:100%;justify-content:center;">
+            Send Message ✦
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FOOTER ════════════════════════════════════════ -->
+  <footer>
+    <div class="footer-logo">✦ MyBrand</div>
+    <p class="footer-text">© 2026 MyBrand Studio. Crafted with ❤️ for the web.</p>
+  </footer>
+
+  <!-- ═══ AUTH MODAL ══════════════════════════════════════ -->
+  <div id="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="auth-modal">
+      <button class="auth-close" id="auth-close-btn" aria-label="Close">✕</button>
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-signin" onclick="switchTab('signin')">Sign In</button>
+        <button class="auth-tab"        id="tab-login"  onclick="switchTab('login')">Log In</button>
+      </div>
+
+      <!-- Sign In Panel -->
+      <div class="auth-panel active" id="panel-signin">
+        <h2 id="auth-modal-title">Create Account</h2>
+        <p class="auth-sub">Join us today — it's free and takes 30 seconds.</p>
+
+        <form class="auth-form" id="signin-form" novalidate>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="form-group">
+              <label for="si-fname">First Name</label>
+              <input type="text" id="si-fname" placeholder="John" required>
+            </div>
+            <div class="form-group">
+              <label for="si-lname">Last Name</label>
+              <input type="text" id="si-lname" placeholder="Doe" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="si-email">Email</label>
+            <input type="email" id="si-email" placeholder="you@example.com" required>
+          </div>
+          <div class="form-group">
+            <label for="si-pass">Password</label>
+            <input type="password" id="si-pass" placeholder="Create a password" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Create Account ✦</button>
+        </form>
+
+        <div class="auth-divider">or continue with</div>
+        <div class="auth-social">
+          <button class="auth-social-btn" id="si-google">🌐 Google</button>
+          <button class="auth-social-btn" id="si-github">🐙 GitHub</button>
+        </div>
+
+        <p class="auth-footer">Already have an account? <a href="#" onclick="switchTab('login');return false;">Log In</a></p>
+      </div>
+
+      <!-- Log In Panel -->
+      <div class="auth-panel" id="panel-login">
+        <h2>Welcome Back</h2>
+        <p class="auth-sub">Sign back in to your account.</p>
+
+        <form class="auth-form" id="login-form" novalidate>
+          <div class="form-group">
+            <label for="li-email">Email</label>
+            <input type="email" id="li-email" placeholder="you@example.com" required>
+          </div>
+          <div class="form-group">
+            <label for="li-pass">Password</label>
+            <input type="password" id="li-pass" placeholder="Your password" required>
+          </div>
+          <a href="#" class="forgot-link">Forgot password?</a>
+          <button type="submit" class="btn btn-primary">Log In →</button>
+        </form>
+
+        <div class="auth-divider">or continue with</div>
+        <div class="auth-social">
+          <button class="auth-social-btn" id="li-google">🌐 Google</button>
+          <button class="auth-social-btn" id="li-github">🐙 GitHub</button>
+        </div>
+
+        <p class="auth-footer">Don't have an account? <a href="#" onclick="switchTab('signin');return false;">Sign In</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll-to-top -->
+  <button id="scrollTop" aria-label="Scroll to top">↑</button>
+
+  <!-- ═══ JAVASCRIPT ════════════════════════════════════ -->
+  <script>
+    /* ── Auth Modal ── */
+    const authOverlay = document.getElementById('auth-overlay');
+    const authCloseBtn = document.getElementById('auth-close-btn');
+
+    function openAuth(defaultTab) {
+      authOverlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      if (defaultTab) switchTab(defaultTab);
+    }
+
+    function closeAuth() {
+      authOverlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    authCloseBtn.addEventListener('click', closeAuth);
+
+    authOverlay.addEventListener('click', function(e) {
+      if (e.target === authOverlay) closeAuth();
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeAuth();
+    });
+
+    function switchTab(tab) {
+      const isSignin = tab === 'signin';
+      document.getElementById('tab-signin').classList.toggle('active', isSignin);
+      document.getElementById('tab-login').classList.toggle('active', !isSignin);
+      document.getElementById('panel-signin').classList.toggle('active', isSignin);
+      document.getElementById('panel-login').classList.toggle('active', !isSignin);
+    }
+
+    /* Sign In form submit */
+    document.getElementById('signin-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const btn = this.querySelector('button[type=submit]');
+      btn.textContent = 'Account Created ✓';
+      btn.style.background = 'linear-gradient(135deg,#10b981,#059669)';
+      btn.disabled = true;
+      setTimeout(() => { closeAuth(); btn.textContent = 'Create Account ✦'; btn.style.background = ''; btn.disabled = false; this.reset(); }, 2500);
+    });
+
+    /* Log In form submit */
+    document.getElementById('login-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const btn = this.querySelector('button[type=submit]');
+      btn.textContent = 'Logged In ✓';
+      btn.style.background = 'linear-gradient(135deg,#10b981,#059669)';
+      btn.disabled = true;
+      setTimeout(() => { closeAuth(); btn.textContent = 'Log In →'; btn.style.background = ''; btn.disabled = false; this.reset(); }, 2000);
+    });
+  </script>
+  <script>
+    /* ── Navbar dynamic colour on scroll ── */
+    const navbar       = document.getElementById('navbar');
+    const scrollTopBtn = document.getElementById('scrollTop');
+    const progressBar  = document.getElementById('scroll-progress');
+
+    /* Per-section PAGE background gradients (vivid & distinct) */
+    const pageBg = {
+      home:     'linear-gradient(145deg, #0f0c29 0%, #302b63 45%, #24243e 100%)',
+      services: 'linear-gradient(145deg, #1a0533 0%, #4a0080 50%, #0d0021 100%)',
+      stats:    'linear-gradient(145deg, #001f3f 0%, #0a5c6e 50%, #003344 100%)',
+      contact:  'linear-gradient(145deg, #1a0020 0%, #6b0050 50%, #1a0025 100%)',
+    };
+
+    const bgLayer = document.getElementById('bg-layer');
+    let lastBg = 'home';
+
+    function updatePageBg(section) {
+      if (section === lastBg) return;
+      lastBg = section;
+      bgLayer.style.background = pageBg[section] || pageBg.home;
+    }
+
+    /* Per-section NAVBAR gradient */
+    const sectionColors = {
+      home:     'linear-gradient(135deg, rgba(99,102,241,0.80) 0%, rgba(6,12,26,0.70) 100%)',
+      services: 'linear-gradient(135deg, rgba(124,58,237,0.82) 0%, rgba(10,16,32,0.74) 100%)',
+      stats:    'linear-gradient(135deg, rgba(10,92,110,0.85)  0%, rgba(0,31,63,0.78) 100%)',
+      contact:  'linear-gradient(135deg, rgba(107,0,80,0.85)   0%, rgba(26,0,32,0.78) 100%)',
+    };
+
+    const sectionShadows = {
+      home:     '0 1px 0 rgba(99,102,241,0.35), 0 8px 32px rgba(99,102,241,0.28)',
+      services: '0 1px 0 rgba(124,58,237,0.35),  0 8px 32px rgba(124,58,237,0.28)',
+      stats:    '0 1px 0 rgba(34,211,238,0.30),  0 8px 32px rgba(34,211,238,0.22)',
+      contact:  '0 1px 0 rgba(244,114,182,0.30), 0 8px 32px rgba(244,114,182,0.22)',
+    };
+
+    let currentSection = 'home';
+
+    function updateNavbarColor(section) {
+      if (!section || section === currentSection) return;
+      currentSection = section;
+
+      if (window.scrollY > 60) {
+        navbar.style.background = sectionColors[section] || sectionColors.home;
+        navbar.style.boxShadow  = sectionShadows[section] || sectionShadows.home;
+      }
+
+      /* Sync dot indicators */
+      document.querySelectorAll('.dot').forEach(d => {
+        d.classList.toggle('active', d.dataset.section === section);
+      });
+    }
+
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+
+      /* Progress bar */
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      progressBar.style.width = docH > 0 ? (y / docH * 100) + '%' : '0%';
+
+      /* Compact navbar */
+      if (y > 60) {
+        navbar.classList.add('scrolled');
+        const sec = getVisibleSection();
+        navbar.style.background = sectionColors[sec] || sectionColors.home;
+        navbar.style.boxShadow  = sectionShadows[sec] || sectionShadows.home;
+      } else {
+        navbar.classList.remove('scrolled');
+        navbar.style.background = 'transparent';
+        navbar.style.boxShadow  = 'none';
+      }
+
+      /* Scroll-to-top button */
+      scrollTopBtn.classList.toggle('show', y > 400);
+
+      /* Active nav link + page bg + navbar colour */
+      const sec = getVisibleSection();
+      updateActiveLink(sec);
+      updateNavbarColor(sec);
+      updatePageBg(sec);
+    });
+
+    scrollTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    /* ── Active link tracker ── */
+    const sections  = ['home', 'services', 'stats', 'contact'];
+    const navMap    = {
+      home:     document.getElementById('link-home'),
+      services: document.getElementById('link-services'),
+      stats:    document.getElementById('link-stats'),
+      contact:  document.getElementById('link-contact'),
+    };
+    const mobMap    = {
+      home:     document.getElementById('mob-home'),
+      services: document.getElementById('mob-services'),
+      stats:    document.getElementById('mob-stats'),
+      contact:  document.getElementById('mob-contact'),
+    };
+
+    function getVisibleSection() {
+      let current = 'home';
+      sections.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && window.scrollY >= el.offsetTop - 130) current = id;
+      });
+      return current;
+    }
+
+    function updateActiveLink(current) {
+      current = current || getVisibleSection();
+      Object.keys(navMap).forEach(id => {
+        navMap[id].classList.toggle('active', id === current);
+        mobMap[id].classList.toggle('active', id === current);
+      });
+    }
+
+    /* ── Hamburger toggle ── */
+    const hamburger  = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      mobileMenu.classList.toggle('open');
+    });
+
+    hamburger.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') hamburger.click();
+    });
+
+    // Close mobile menu on link click
+    mobileMenu.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        hamburger.classList.remove('open');
+        mobileMenu.classList.remove('open');
+      });
+    });
+
+    /* ── Scroll reveal ── */
+    const revealEls = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    revealEls.forEach(el => revealObserver.observe(el));
+
+    /* ── Contact form ── */
+    document.getElementById('contact-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('form-submit');
+      btn.textContent = 'Sent! ✓';
+      btn.style.background = 'linear-gradient(135deg,#10b981,#059669)';
+      btn.style.boxShadow  = '0 6px 30px rgba(16,185,129,0.4)';
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.textContent = 'Send Message ✦';
+        btn.style.background = '';
+        btn.style.boxShadow  = '';
+        btn.disabled = false;
+        this.reset();
+      }, 3500);
+    });
+  </script>
+</body>
+
+</html>
